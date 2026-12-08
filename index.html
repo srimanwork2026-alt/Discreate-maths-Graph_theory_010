@@ -1,0 +1,1429 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>GATE MASTERY | Graph Theory — Lesson 10</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap');
+
+:root{
+ --bg:#101827;
+ --bg2:#17253a;
+ --gold:#d9b574;
+ --gold2:#f0d9a8;
+ --paper:#fffaf1;
+ --ink:#292e38;
+ --muted:#827c71;
+ --line:#e8dfce;
+ --blue:#263f61;
+ --green:#477a5a;
+}
+
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:#fff;
+ font-family:'DM Sans',sans-serif;
+ overflow-x:hidden;
+}
+
+button,input{font:inherit}
+button{cursor:pointer}
+
+.topbar{
+ height:76px;
+ padding:0 5%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+ background:#0b1220;
+ border-bottom:1px solid #344258;
+ position:sticky;
+ top:0;
+ z-index:30;
+}
+
+.brand{display:flex;align-items:center;gap:12px}
+
+.brand-icon{
+ width:40px;height:40px;
+ border:1px solid var(--gold);
+ display:grid;place-items:center;
+ color:var(--gold);
+ font-size:22px;
+ border-radius:12px;
+ transform:rotate(-5deg);
+}
+
+.brand-name{
+ font-size:17px;
+ font-weight:800;
+ letter-spacing:2px;
+}
+
+.brand-name small{
+ display:block;
+ font-size:9px;
+ color:#aab6c7;
+ letter-spacing:3px;
+ margin-top:3px;
+}
+
+.top-actions{display:flex;gap:8px;align-items:center}
+
+.btn{
+ border:1px solid #52637a;
+ background:#1b2a40;
+ color:#fff;
+ border-radius:9px;
+ padding:10px 14px;
+ transition:.25s;
+}
+
+.btn:hover{
+ background:#344b69;
+ transform:translateY(-2px);
+}
+
+.btn.gold{
+ background:var(--gold);
+ border-color:var(--gold);
+ color:#172236;
+ font-weight:800;
+}
+
+.btn.icon{
+ width:40px;height:40px;
+ padding:0;
+ font-size:17px;
+}
+
+.progress-area{height:3px;background:#293950}
+.progress-bar{
+ height:3px;
+ background:var(--gold);
+ width:0;
+ transition:width .4s;
+}
+
+.hero-strip{
+ max-width:1150px;
+ margin:23px auto 0;
+ padding:0 20px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ color:#aab7c8;
+ font-size:12px;
+ letter-spacing:1px;
+ text-transform:uppercase;
+}
+
+.hero-strip strong{color:var(--gold)}
+
+.reading-toolbar{
+ position:sticky;
+ top:76px;
+ z-index:20;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:7px;
+ padding:12px;
+ background:#121e30ef;
+ backdrop-filter:blur(15px);
+ border-bottom:1px solid #2c3b50;
+ flex-wrap:wrap;
+}
+
+.reading-toolbar .btn{padding:8px 12px;font-size:13px}
+
+.page-count{font-size:13px;color:#c4ccda}
+
+.page-count input{
+ width:46px;
+ background:#0b1525;
+ color:white;
+ border:1px solid #53647b;
+ padding:7px;
+ border-radius:6px;
+ text-align:center;
+}
+
+.book-stage{padding:20px 20px 45px;perspective:2400px}
+
+.book{
+ width:min(1180px,100%);
+ margin:auto;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ position:relative;
+ filter:drop-shadow(0 25px 40px #0008);
+ transform-style:preserve-3d;
+}
+
+.book:after{
+ content:"";
+ position:absolute;
+ left:50%;top:0;bottom:0;
+ width:18px;
+ transform:translateX(-50%);
+ z-index:5;
+ pointer-events:none;
+ background:linear-gradient(90deg,#0005,#fff3 40%,#0004 70%,#fff2);
+}
+
+.page{
+ min-width:0;
+ min-height:735px;
+ height:min(78vh,850px);
+ position:relative;
+ padding:60px clamp(28px,5vw,65px) 72px;
+ background:var(--paper);
+ color:var(--ink);
+ font-family:'Playfair Display',Georgia,serif;
+ font-size:17px;
+ line-height:1.85;
+ overflow-y:auto;
+ scrollbar-width:thin;
+ scrollbar-color:#d5c6aa transparent;
+}
+
+.page.left{
+ border-radius:12px 0 0 12px;
+ border-right:1px solid #ddd1bc;
+}
+
+.page.right{border-radius:0 12px 12px 0}
+
+.page h1{
+ font-size:clamp(28px,3vw,39px);
+ line-height:1.2;
+ color:#1e3552;
+ margin-top:0;
+}
+
+.page h2{
+ font-size:26px;
+ color:#1e3552;
+ border-bottom:1px solid #d8bd8b;
+ padding-bottom:12px;
+}
+
+.page h3{font-size:20px;color:#31516f;margin-top:26px}
+.page p{margin:14px 0}
+.page li{margin:9px 0}
+
+.page-number{
+ position:absolute;
+ bottom:23px;
+ left:0;
+ width:100%;
+ text-align:center;
+ font:12px 'DM Sans',sans-serif;
+ color:#a39a89;
+ letter-spacing:2px;
+}
+
+.page-number:before{content:"—  "}
+.page-number:after{content:"  —"}
+
+.cover{
+ min-height:590px;
+ height:100%;
+ border:1px solid #cba96b;
+ outline:5px solid #263d5a;
+ outline-offset:-12px;
+ background:
+ radial-gradient(ellipse at 50% 42%,#385477 0%,transparent 62%),
+ linear-gradient(145deg,#111e32,#243e5d 60%,#132238);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:35px;
+ color:white;
+ position:relative;
+ overflow:hidden;
+}
+
+.cover:before,.cover:after{
+ content:"";
+ position:absolute;
+ width:280px;height:280px;
+ border:1px solid #d9b57435;
+ border-radius:50%;
+}
+
+.cover:before{top:-140px;left:-140px}
+.cover:after{bottom:-140px;right:-140px}
+
+.cover-emblem{
+ width:82px;height:82px;
+ border:1px solid var(--gold);
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ color:var(--gold);
+ font-size:35px;
+ margin-bottom:30px;
+ box-shadow:0 0 30px #d9b57424;
+}
+
+.cover-kicker{
+ font:11px 'DM Sans',sans-serif;
+ letter-spacing:5px;
+ color:var(--gold2);
+}
+
+.cover h1{
+ font-size:clamp(35px,5vw,57px);
+ letter-spacing:5px;
+ color:#f2d7a0;
+ margin:23px 0;
+}
+
+.cover h2{
+ border:0;
+ color:#fff;
+ font-size:24px;
+ letter-spacing:2px;
+}
+
+.cover p{
+ font:14px 'DM Sans',sans-serif;
+ color:#d5ddeb;
+ max-width:380px;
+}
+
+.cover-bottom{
+ position:absolute;
+ bottom:42px;
+ font:10px 'DM Sans',sans-serif;
+ letter-spacing:3px;
+ color:#d9bd86;
+}
+
+.section-label{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ font:700 10px 'DM Sans',sans-serif;
+ letter-spacing:2px;
+ color:#9a7136;
+ text-transform:uppercase;
+ margin-bottom:16px;
+}
+
+.section-label:before{
+ content:"";
+ width:22px;height:1px;
+ background:#b18b50;
+}
+
+.callout{
+ background:#f2eee5;
+ border-left:4px solid #c7a05b;
+ padding:16px 19px;
+ margin:21px 0;
+ border-radius:0 8px 8px 0;
+}
+
+.formula{
+ background:linear-gradient(135deg,#edf1f5,#e4eaf0);
+ color:#203b5c;
+ border:1px solid #dce3e9;
+ border-radius:9px;
+ padding:18px;
+ text-align:center;
+ font-size:22px;
+ font-weight:700;
+ margin:20px 0;
+ box-shadow:0 5px 15px #1a30400b;
+}
+
+.example{
+ border:1px solid #ded4c3;
+ border-radius:10px;
+ padding:19px;
+ margin:20px 0;
+ background:#fffdf8;
+}
+
+.example-title{
+ font:800 11px 'DM Sans',sans-serif;
+ color:#a77b38;
+ letter-spacing:2px;
+ text-transform:uppercase;
+}
+
+.diagram{
+ background:#f3f0e9;
+ border-radius:10px;
+ padding:18px;
+ margin:20px 0;
+ text-align:center;
+ border:1px solid #e6dfd1;
+}
+
+.diagram svg{max-width:100%;height:auto}
+.diagram-caption{
+ font:12px 'DM Sans',sans-serif;
+ color:#81796c;
+ margin-top:8px;
+}
+
+table{
+ border-collapse:collapse;
+ width:100%;
+ margin:18px 0;
+ font:14px 'DM Sans',sans-serif;
+}
+
+th,td{
+ border:1px solid #ded6c8;
+ padding:11px;
+ text-align:center;
+}
+
+th{background:#e9e5dc;color:#263d5a}
+
+.steps{counter-reset:s;list-style:none;padding:0}
+
+.steps li{
+ counter-increment:s;
+ padding:10px 8px 10px 45px;
+ position:relative;
+}
+
+.steps li:before{
+ content:counter(s);
+ position:absolute;
+ left:0;top:8px;
+ width:28px;height:28px;
+ border-radius:9px;
+ background:#243e5d;
+ color:#fff;
+ display:grid;
+ place-items:center;
+ font:700 13px 'DM Sans',sans-serif;
+}
+
+.question{
+ background:#fffdf8;
+ border:1px solid #e1d8c9;
+ border-radius:11px;
+ padding:19px;
+ margin:19px 0;
+}
+
+.question-title{
+ font:700 15px 'DM Sans',sans-serif;
+ line-height:1.6;
+}
+
+.question button{
+ display:block;
+ width:100%;
+ text-align:left;
+ margin:9px 0;
+ padding:11px 14px;
+ background:#edf0f3;
+ color:#2c4058;
+ border:1px solid #d9e0e5;
+ border-radius:7px;
+ font:14px 'DM Sans',sans-serif;
+ transition:.2s;
+}
+
+.question button:hover:not(:disabled){background:#dce6ef}
+.question button:disabled{cursor:default;opacity:.85}
+
+.answer{
+ display:none;
+ margin-top:12px;
+ padding:13px;
+ border-radius:8px;
+ background:#e7f1e7;
+ color:#2e5036;
+ font:14px 'DM Sans',sans-serif;
+}
+
+.answer.show{display:block}
+
+.toc{
+ position:fixed;
+ z-index:50;
+ top:0;left:-360px;
+ width:330px;height:100vh;
+ background:#101c2e;
+ padding:25px;
+ overflow-y:auto;
+ transition:left .35s;
+ box-shadow:15px 0 45px #0007;
+}
+
+.toc.open{left:0}
+.toc h2{font-family:'Playfair Display',serif;color:var(--gold)}
+.toc p{font-size:12px;color:#9eacbf}
+
+.toc button{
+ display:block;
+ width:100%;
+ text-align:left;
+ margin:7px 0;
+ background:#1a2b42;
+ border:1px solid #354961;
+}
+
+.toc button.selected{
+ border-color:var(--gold);
+ color:var(--gold);
+}
+
+.overlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:49;
+ background:#0009;
+}
+
+.overlay.show{display:block}
+
+.bottom-info{
+ max-width:1150px;
+ margin:0 auto 30px;
+ padding:0 20px;
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ color:#9eacbf;
+ font:12px 'DM Sans',sans-serif;
+ flex-wrap:wrap;
+}
+
+.toast{
+ position:fixed;
+ bottom:25px;
+ left:50%;
+ transform:translate(-50%,20px);
+ background:#263d5a;
+ color:white;
+ padding:12px 20px;
+ border:1px solid #d9b574;
+ border-radius:30px;
+ opacity:0;
+ pointer-events:none;
+ transition:.3s;
+ z-index:100;
+ font:13px 'DM Sans',sans-serif;
+}
+
+.toast.show{
+ opacity:1;
+ transform:translate(-50%,0);
+}
+
+.reader-dark .page{
+ background:#202b39;
+ color:#e9edf1;
+}
+
+.reader-dark .page h1,
+.reader-dark .page h2,
+.reader-dark .page h3{color:#d6dfec}
+
+.reader-dark .formula,
+.reader-dark .callout,
+.reader-dark .diagram,
+.reader-dark .example,
+.reader-dark .question{
+ background:#2b394a;
+ color:#edf1f6;
+ border-color:#48566a;
+}
+
+.reader-dark th{background:#34465b;color:white}
+.reader-dark td{border-color:#526174}
+.reader-dark .question button{
+ background:#3a4b60;
+ color:white;
+ border-color:#52647b;
+}
+.reader-dark .answer{background:#294637;color:#e4f4e7}
+
+.turn-next{animation:flipNext .7s ease}
+.turn-prev{animation:flipPrev .7s ease}
+
+@keyframes flipNext{
+ 0%{transform:rotateY(0);filter:brightness(1)}
+ 40%{transform:rotateY(-13deg);filter:brightness(.8)}
+ 100%{transform:rotateY(0);filter:brightness(1)}
+}
+
+@keyframes flipPrev{
+ 0%{transform:rotateY(0);filter:brightness(1)}
+ 40%{transform:rotateY(13deg);filter:brightness(.8)}
+ 100%{transform:rotateY(0);filter:brightness(1)}
+}
+
+@media(max-width:760px){
+ .topbar{height:65px;padding:0 13px}
+ .brand-name{font-size:14px}
+ .top-actions .desktop-only{display:none}
+ .reading-toolbar{top:65px;padding:9px 5px;gap:5px}
+ .reading-toolbar .btn{padding:8px 10px;font-size:12px}
+ .book{display:block;min-height:75vh}
+ .book:after{display:none}
+ .page{
+  display:none;
+  min-height:75vh;
+  height:auto;
+  padding:35px 25px 65px;
+  border-radius:10px!important;
+  font-size:17px;
+ }
+ .page.active{display:block}
+ .page h1{font-size:30px}
+ .page h2{font-size:24px}
+ .cover{min-height:67vh}
+ .hero-strip{margin-top:15px;font-size:10px}
+ .book-stage{padding:10px 9px 25px}
+ .bottom-info{font-size:11px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  animation-duration:.01ms!important;
+  transition-duration:.01ms!important;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-icon">✦</div>
+  <div class="brand-name">
+   GATE MASTERY
+   <small>THE DIGITAL LEARNING LIBRARY</small>
+  </div>
+ </div>
+
+ <div class="top-actions">
+  <button class="btn desktop-only" onclick="showBookmarks()">☆ Saved pages</button>
+  <button class="btn" onclick="toggleTOC()">☰ Contents</button>
+ </div>
+</header>
+
+<div class="progress-area">
+ <div class="progress-bar" id="progress"></div>
+</div>
+
+<div class="hero-strip">
+ <span><strong>Computer Science</strong> / Discrete Mathematics</span>
+ <span>Volume 01 · Lesson 10</span>
+</div>
+
+<nav class="reading-toolbar">
+ <button class="btn icon" onclick="changeFont(-1)">A−</button>
+ <button class="btn icon" onclick="changeFont(1)">A+</button>
+ <button class="btn icon" onclick="toggleTheme()">◐</button>
+ <button class="btn icon" onclick="bookmark()">☆</button>
+ <button class="btn" onclick="previous()">← Previous</button>
+ <span class="page-count">
+  <input id="pageInput" type="number" min="1" value="1">
+  / <span id="total"></span>
+ </span>
+ <button class="btn gold" onclick="go()">Go</button>
+ <button class="btn gold" onclick="next()">Next →</button>
+</nav>
+
+<main class="book-stage">
+ <div class="book" id="book"></div>
+</main>
+
+<div class="bottom-info">
+ <span>Use ← → arrow keys to turn pages</span>
+ <span>Swipe left or right on mobile</span>
+ <span id="savedStatus">Your reading progress is saved automatically</span>
+</div>
+
+<aside class="toc" id="toc">
+ <h2>Book Contents</h2>
+ <p>Choose a section to jump directly to that page.</p>
+ <div id="tocList"></div>
+ <button class="btn" onclick="toggleTOC()" style="margin-top:20px">Close contents ×</button>
+</aside>
+
+<div class="overlay" id="overlay" onclick="toggleTOC()"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+
+const pages=[
+
+{
+ cover:true,
+ title:"GRAPH THEORY",
+ subtitle:"LESSON 10",
+ description:"Matching Sets · Maximal Matching · Perfect Matching",
+ tag:"DISCRETE MATHEMATICS"
+},
+
+{
+ title:"Lesson Roadmap",
+ body:`
+ <div class="section-label">Lesson 10 · Overview</div>
+ <h1>Matching in Graph Theory</h1>
+ <p>Matching is an important concept in Graph Theory. It deals with selecting edges such that no two selected edges share a common endpoint.</p>
+ <h2>What You Will Learn</h2>
+ <ol class="steps">
+ <li>Matching Set (MS)</li>
+ <li>Maximal Matching Set (MMS)</li>
+ <li>Matching Number</li>
+ <li>Matching sets in Complete Graph K₄</li>
+ <li>Matching numbers of standard graphs</li>
+ <li>Perfect Matching (PM)</li>
+ <li>Relationship between PM and MMS</li>
+ <li>Counting perfect matchings in K₂ₙ</li>
+ <li>GATE-level practice questions</li>
+ </ol>
+ <div class="callout"><b>Learning objective:</b> Identify different types of matching, calculate matching numbers and count perfect matchings.</div>`
+},
+
+{
+ title:"Matching Set",
+ body:`
+ <div class="section-label">01 · Fundamental definition</div>
+ <h1>Matching Set (MS)</h1>
+ <p>A Matching Set is a subset of edges in a graph G such that no two selected edges share a common endpoint.</p>
+ <div class="formula">M ⊆ E(G)</div>
+ <div class="callout"><b>Important:</b> Every selected edge must be independent of every other selected edge with respect to their endpoints.</div>
+ <h2>Example</h2>
+ <div class="diagram">
+ <svg viewBox="0 0 320 155">
+ <g stroke="#b9b2a5" stroke-width="3">
+ <path d="M65 40 L155 40 L245 40 M65 115 L155 115 L245 115"/>
+ <path d="M65 40 L65 115 M155 40 L155 115 M245 40 L245 115"/>
+ </g>
+ <g stroke="#477a5a" stroke-width="6">
+ <path d="M65 40 L155 40 M155 115 L245 115"/>
+ </g>
+ <g fill="#d6ad63">
+ <circle cx="65" cy="40" r="12"/><circle cx="155" cy="40" r="12"/><circle cx="245" cy="40" r="12"/>
+ <circle cx="65" cy="115" r="12"/><circle cx="155" cy="115" r="12"/><circle cx="245" cy="115" r="12"/>
+ </g>
+ <g fill="#17263c" font-size="11" text-anchor="middle">
+ <text x="65" y="44">1</text><text x="155" y="44">2</text><text x="245" y="44">3</text>
+ <text x="65" y="119">4</text><text x="155" y="119">5</text><text x="245" y="119">6</text>
+ </g>
+ </svg>
+ <div class="diagram-caption">Green edges represent one possible matching.</div>
+ </div>
+ <h2>Valid Matching Sets</h2>
+ <ul>
+ <li>Empty set: ∅</li>
+ <li>Single edge: {e₁}</li>
+ <li>Two independent edges: {e₁, e₂}</li>
+ </ul>
+ <div class="formula">∅ is also a valid matching set.</div>
+ <div class="callout"><b>GATE trap:</b> A matching set does not need to cover every vertex.</div>`
+},
+
+{
+ title:"Maximal Matching Set",
+ body:`
+ <div class="section-label">02 · Important definition</div>
+ <h1>Maximal Matching Set (MMS)</h1>
+ <p>A matching set is called maximal if no additional edge from the original graph can be added without violating the matching condition.</p>
+ <div class="formula">No additional edge can be added to M.</div>
+ <h2>Understanding the condition</h2>
+ <p>Every edge not selected in a maximal matching must have at least one endpoint that is already incident to a selected edge.</p>
+ <h2>Key distinction</h2>
+ <ul>
+ <li>Matching: No two selected edges share endpoints.</li>
+ <li>Maximal matching: No more edge can be added.</li>
+ <li>Maximum matching: A matching having the largest possible number of edges.</li>
+ </ul>
+ <div class="callout"><b>Remember:</b> Maximal means cannot be extended. Maximum means largest in size.</div>`
+},
+
+{
+ title:"Matching Number",
+ body:`
+ <div class="section-label">03 · Numerical concept</div>
+ <h1>Matching Number</h1>
+ <p>The Matching Number is the maximum number of edges that can be selected in a matching of graph G.</p>
+ <div class="formula">ν(G) = Maximum size of a matching</div>
+ <p>It is also commonly represented by m(G).</p>
+ <h2>Example: Path P₄</h2>
+ <div class="diagram">
+ <svg viewBox="0 0 300 100">
+ <path d="M40 50 H125 M175 50 H260" stroke="#477a5a" stroke-width="6"/>
+ <g fill="#d6ad63">
+ <circle cx="40" cy="50" r="17"/><circle cx="125" cy="50" r="17"/>
+ <circle cx="175" cy="50" r="17"/><circle cx="260" cy="50" r="17"/>
+ </g>
+ <g fill="#17263c" text-anchor="middle" font-weight="bold">
+ <text x="40" y="55">1</text><text x="125" y="55">2</text>
+ <text x="175" y="55">3</text><text x="260" y="55">4</text>
+ </g>
+ </svg>
+ <div class="diagram-caption">Two independent edges can be selected.</div>
+ </div>
+ <div class="formula">ν(P₄) = 2</div>
+ <h2>Important comparison</h2>
+ <table>
+ <tr><th>Term</th><th>Meaning</th></tr>
+ <tr><td>Matching</td><td>Valid edge selection</td></tr>
+ <tr><td>Maximal</td><td>Cannot extend further</td></tr>
+ <tr><td>Maximum</td><td>Largest possible size</td></tr>
+ <tr><td>Matching number</td><td>Size of maximum matching</td></tr>
+ </table>
+ <div class="callout">Every maximum matching is maximal, but every maximal matching need not be maximum.</div>`
+},
+
+{
+ title:"Matching Sets in K₄",
+ body:`
+ <div class="section-label">04 · Counting example</div>
+ <h1>Complete Graph K₄</h1>
+ <p>A complete graph K₄ contains four vertices, with every pair of distinct vertices connected.</p>
+ <div class="formula">|V| = 4 &nbsp;&nbsp; |E| = 6</div>
+ <div class="diagram">
+ <svg viewBox="0 0 300 210">
+ <g stroke="#385779" stroke-width="3">
+ <path d="M65 40 L235 40 L235 170 L65 170 Z"/>
+ <path d="M65 40 L235 170 M235 40 L65 170"/>
+ </g>
+ <g fill="#d6ad63">
+ <circle cx="65" cy="40" r="16"/><circle cx="235" cy="40" r="16"/>
+ <circle cx="235" cy="170" r="16"/><circle cx="65" cy="170" r="16"/>
+ </g>
+ <g fill="#17263c" text-anchor="middle" font-weight="bold">
+ <text x="65" y="45">1</text><text x="235" y="45">2</text>
+ <text x="235" y="175">3</text><text x="65" y="175">4</text>
+ </g>
+ </svg>
+ <div class="diagram-caption">Complete graph K₄ with six edges.</div>
+ </div>
+ <h2>Count all matching sets</h2>
+ <table>
+ <tr><th>Selected edges</th><th>Number of matching sets</th></tr>
+ <tr><td>0 edges</td><td>1</td></tr>
+ <tr><td>1 edge</td><td>6</td></tr>
+ <tr><td>2 independent edges</td><td>3</td></tr>
+ <tr><td>3 or more edges</td><td>0</td></tr>
+ </table>
+ <div class="formula">Total = 1 + 6 + 3 = 10</div>
+ <h2>Maximal matching sets</h2>
+ <p>There are exactly three maximal matching sets:</p>
+ <div class="formula">{12, 34}<br>{13, 24}<br>{14, 23}</div>
+ <div class="callout"><b>Final results:</b> Total matching sets = 10. Total maximal matching sets = 3. Matching number = 2.</div>`
+},
+
+{
+ title:"Standard Graphs — Cycle & Complete",
+ body:`
+ <div class="section-label">05 · Standard formulas</div>
+ <h1>Matching Numbers</h1>
+ <h2>1. Cycle Graph Cₙ</h2>
+ <p>A cycle graph contains n vertices connected in a closed cycle.</p>
+ <div class="formula">ν(Cₙ) = ⌊n/2⌋</div>
+ <table>
+ <tr><th>Graph</th><th>Matching number</th></tr>
+ <tr><td>C₄</td><td>2</td></tr>
+ <tr><td>C₅</td><td>2</td></tr>
+ <tr><td>C₆</td><td>3</td></tr>
+ <tr><td>C₇</td><td>3</td></tr>
+ </table>
+ <h2>2. Complete Graph Kₙ</h2>
+ <p>Every pair of distinct vertices is connected by an edge.</p>
+ <div class="formula">ν(Kₙ) = ⌊n/2⌋</div>
+ <table>
+ <tr><th>Graph</th><th>Matching number</th></tr>
+ <tr><td>K₄</td><td>2</td></tr>
+ <tr><td>K₅</td><td>2</td></tr>
+ <tr><td>K₆</td><td>3</td></tr>
+ <tr><td>K₇</td><td>3</td></tr>
+ </table>
+ <div class="callout"><b>Quick trick:</b> For both cycle and complete graphs, divide the number of vertices by 2 and take the floor value.</div>`
+},
+
+{
+ title:"Wheel Graph & Bipartite Graph",
+ body:`
+ <div class="section-label">06 · Standard formulas</div>
+ <h1>More Matching Numbers</h1>
+ <h2>1. Wheel Graph Wₙ</h2>
+ <p>Here, n represents the number of vertices on the outer cycle, and one additional vertex is the central hub.</p>
+ <div class="diagram">
+ <svg viewBox="0 0 300 220">
+ <g stroke="#385779" stroke-width="3" fill="none">
+ <path d="M150 30 L245 100 L210 190 L90 190 L55 100 Z"/>
+ <path d="M150 115 L150 30 M150 115 L245 100 M150 115 L210 190 M150 115 L90 190 M150 115 L55 100"/>
+ </g>
+ <g fill="#d6ad63">
+ <circle cx="150" cy="30" r="13"/><circle cx="245" cy="100" r="13"/>
+ <circle cx="210" cy="190" r="13"/><circle cx="90" cy="190" r="13"/>
+ <circle cx="55" cy="100" r="13"/><circle cx="150" cy="115" r="17"/>
+ </g>
+ <text x="150" y="120" text-anchor="middle" fill="#17263c" font-weight="bold">H</text>
+ </svg>
+ <div class="diagram-caption">Wheel graph with five outer vertices and one hub.</div>
+ </div>
+ <div class="formula">ν(Wₙ) = ⌊(n + 1)/2⌋</div>
+ <p>This formula uses n for the number of outer cycle vertices.</p>
+ <div class="callout"><b>Notation trap:</b> If N represents total vertices, the same formula becomes ν(W) = ⌊N/2⌋.</div>
+ <h2>2. Complete Bipartite Graph Kₘ,ₙ</h2>
+ <p>The vertices are divided into two disjoint sets of sizes m and n. Every vertex in one set is connected to every vertex in the other set.</p>
+ <div class="formula">ν(Kₘ,ₙ) = min(m,n)</div>
+ <table>
+ <tr><th>Graph</th><th>Matching number</th></tr>
+ <tr><td>K₁,₄</td><td>1</td></tr>
+ <tr><td>K₂,₃</td><td>2</td></tr>
+ <tr><td>K₃,₃</td><td>3</td></tr>
+ <tr><td>K₂,₅</td><td>2</td></tr>
+ </table>
+ <div class="callout">A maximum matching pairs as many vertices as possible from the smaller partition.</div>`
+},
+
+{
+ title:"Perfect Matching",
+ body:`
+ <div class="section-label">07 · Important definition</div>
+ <h1>Perfect Matching (PM)</h1>
+ <p>A matching is called a Perfect Matching if every vertex of the graph is incident to exactly one selected edge.</p>
+ <div class="formula">Every vertex is covered exactly once.</div>
+ <h2>Mathematical condition</h2>
+ <div class="formula">|M| = |V| / 2</div>
+ <p>This condition applies when a perfect matching exists.</p>
+ <div class="diagram">
+ <svg viewBox="0 0 300 110">
+ <g stroke="#477a5a" stroke-width="6">
+ <path d="M40 55 L115 55 M185 55 L260 55"/>
+ </g>
+ <g fill="#d6ad63">
+ <circle cx="40" cy="55" r="17"/><circle cx="115" cy="55" r="17"/>
+ <circle cx="185" cy="55" r="17"/><circle cx="260" cy="55" r="17"/>
+ </g>
+ <g fill="#17263c" text-anchor="middle" font-weight="bold">
+ <text x="40" y="60">1</text><text x="115" y="60">2</text>
+ <text x="185" y="60">3</text><text x="260" y="60">4</text>
+ </g>
+ </svg>
+ <div class="diagram-caption">Every vertex is covered by exactly one selected edge.</div>
+ </div>
+ <h2>Example: P₄</h2>
+ <p>Select the matching:</p>
+ <div class="formula">M = {12, 34}</div>
+ <p>All four vertices are covered exactly once.</p>
+ <div class="callout"><b>Therefore:</b> This is a perfect matching and its size is 4/2 = 2.</div>`
+},
+
+{
+ title:"Perfect Matching vs Maximal",
+ body:`
+ <div class="section-label">08 · GATE comparison</div>
+ <h1>PM and MMS Relationship</h1>
+ <h2>Important theorem</h2>
+ <div class="formula">Perfect Matching ⇒ Maximal Matching</div>
+ <p>Every perfect matching is necessarily maximal because every vertex is already occupied by one selected edge.</p>
+ <h2>Converse is FALSE</h2>
+ <p>Every maximal matching need not be a perfect matching.</p>
+ <h2>Example: P₄</h2>
+ <div class="diagram">
+ <svg viewBox="0 0 300 110">
+ <path d="M40 55 L115 55 L185 55 L260 55" stroke="#b9b2a5" stroke-width="4"/>
+ <path d="M115 55 L185 55" stroke="#477a5a" stroke-width="7"/>
+ <g fill="#d6ad63">
+ <circle cx="40" cy="55" r="17"/><circle cx="115" cy="55" r="17"/>
+ <circle cx="185" cy="55" r="17"/><circle cx="260" cy="55" r="17"/>
+ </g>
+ <g fill="#17263c" text-anchor="middle" font-weight="bold">
+ <text x="40" y="60">1</text><text x="115" y="60">2</text>
+ <text x="185" y="60">3</text><text x="260" y="60">4</text>
+ </g>
+ </svg>
+ <div class="diagram-caption">Only the middle edge is selected.</div>
+ </div>
+ <div class="formula">M = {23}</div>
+ <ul>
+ <li>Vertices 2 and 3 are covered.</li>
+ <li>Vertices 1 and 4 are uncovered.</li>
+ <li>No other edge can be added to this matching.</li>
+ </ul>
+ <div class="callout"><b>Conclusion:</b> {23} is a maximal matching, but it is not a perfect matching.</div>
+ <table>
+ <tr><th>Property</th><th>MMS</th><th>PM</th></tr>
+ <tr><td>No common endpoints</td><td>Yes</td><td>Yes</td></tr>
+ <tr><td>Cannot extend</td><td>Yes</td><td>Yes</td></tr>
+ <tr><td>All vertices covered</td><td>Not necessary</td><td>Yes</td></tr>
+ </table>`
+},
+
+{
+ title:"Parity Condition",
+ body:`
+ <div class="section-label">09 · Necessary condition</div>
+ <h1>Number of Vertices</h1>
+ <h2>Perfect Matching implies even vertices</h2>
+ <p>If a graph has a perfect matching, its vertices must be paired into disjoint pairs.</p>
+ <div class="formula">|V| = 2|M|</div>
+ <p>Therefore, the total number of vertices must be even.</p>
+ <div class="callout"><b>Necessary condition:</b> If a perfect matching exists, |V| must be even.</div>
+ <h2>Converse is FALSE</h2>
+ <p>An even number of vertices does not guarantee a perfect matching.</p>
+ <h2>Counterexample: Star graph K₁,₃</h2>
+ <div class="diagram">
+ <svg viewBox="0 0 300 170">
+ <g stroke="#385779" stroke-width="4">
+ <path d="M150 80 L55 25 M150 80 L245 25 M150 80 L150 150"/>
+ </g>
+ <g fill="#d6ad63">
+ <circle cx="150" cy="80" r="19"/><circle cx="55" cy="25" r="16"/>
+ <circle cx="245" cy="25" r="16"/><circle cx="150" cy="150" r="16"/>
+ </g>
+ <text x="150" y="85" fill="#17263c" text-anchor="middle" font-weight="bold">H</text>
+ </svg>
+ <div class="diagram-caption">One central vertex and three outer vertices.</div>
+ </div>
+ <ul>
+ <li>Total vertices = 4 (even).</li>
+ <li>Every edge shares the central vertex.</li>
+ <li>Only one edge can be selected in a matching.</li>
+ <li>Three outer vertices cannot all be covered.</li>
+ </ul>
+ <div class="formula">ν(K₁,₃) = 1</div>
+ <div class="callout"><b>Conclusion:</b> Even number of vertices is necessary, but not sufficient for a perfect matching.</div>`
+},
+
+{
+ title:"Counting Perfect Matchings",
+ body:`
+ <div class="section-label">10 · Counting formula</div>
+ <h1>Perfect Matchings in K₂ₙ</h1>
+ <p>Consider a complete graph containing 2n vertices. We need to count the number of distinct ways to pair all vertices.</p>
+ <h2>Step-by-step logic</h2>
+ <ol class="steps">
+ <li>Select one vertex. It can pair with any of the remaining 2n − 1 vertices.</li>
+ <li>Select the next unpaired vertex. It has 2n − 3 choices.</li>
+ <li>Continue pairing the remaining vertices.</li>
+ <li>The final two vertices have only one possible pairing.</li>
+ </ol>
+ <div class="formula">(2n − 1)(2n − 3)(2n − 5) ... 3 × 1</div>
+ <h2>Final formula</h2>
+ <div class="formula">Number of PM in K₂ₙ = (2n)! / (2ⁿ × n!)</div>
+ <p>Equivalently, this is the double factorial:</p>
+ <div class="formula">(2n − 1)!!</div>
+ <div class="callout"><b>Important:</b> Divide by 2ⁿ because the order within each pair does not matter, and divide by n! because the order of the pairs does not matter.</div>`
+},
+
+{
+ title:"Quick Checks — K₄ and K₆",
+ body:`
+ <div class="section-label">11 · Solved examples</div>
+ <h1>Counting Perfect Matchings</h1>
+ <h2>Example 1: K₄</h2>
+ <p>Here, 2n = 4, so n = 2.</p>
+ <div class="formula">PM = 4! / (2² × 2!)</div>
+ <div class="formula">= 24 / 8 = 3</div>
+ <p>There are three distinct perfect matchings.</p>
+ <div class="diagram">
+ <svg viewBox="0 0 300 160">
+ <g stroke="#477a5a" stroke-width="5">
+ <path d="M60 35 L240 35 M60 125 L240 125"/>
+ </g>
+ <g fill="#d6ad63">
+ <circle cx="60" cy="35" r="15"/><circle cx="240" cy="35" r="15"/>
+ <circle cx="60" cy="125" r="15"/><circle cx="240" cy="125" r="15"/>
+ </g>
+ <g fill="#17263c" text-anchor="middle">
+ <text x="60" y="40">1</text><text x="240" y="40">2</text>
+ <text x="60" y="130">3</text><text x="240" y="130">4</text>
+ </g>
+ </svg>
+ <div class="diagram-caption">One of the three perfect matchings: {12, 34}.</div>
+ </div>
+ <h2>Example 2: K₆</h2>
+ <p>Here, 2n = 6, so n = 3.</p>
+ <div class="formula">PM = 6! / (2³ × 3!)</div>
+ <div class="formula">= 720 / 48 = 15</div>
+ <table>
+ <tr><th>Graph</th><th>Number of PM</th></tr>
+ <tr><td>K₂</td><td>1</td></tr>
+ <tr><td>K₄</td><td>3</td></tr>
+ <tr><td>K₆</td><td>15</td></tr>
+ <tr><td>K₈</td><td>105</td></tr>
+ <tr><td>K₁₀</td><td>945</td></tr>
+ </table>
+ <div class="callout"><b>Shortcut:</b> Multiply consecutive odd numbers from (2n − 1) down to 1.</div>`
+},
+
+{
+ title:"GATE Practice — Test Yourself",
+ body:`
+ <div class="section-label">12 · Practice set</div>
+ <h1>Test Your Understanding</h1>
+ <p>Attempt each question before revealing the solution. Your score will be tracked.</p>
+
+ <div class="question">
+ <div class="question-title">Q1. Which of the following is always true?</div>
+ <button onclick="answer(this,false)">A. Every matching is maximal</button>
+ <button onclick="answer(this,true)">B. Every maximum matching is maximal</button>
+ <button onclick="answer(this,false)">C. Every maximal matching is perfect</button>
+ <button onclick="answer(this,false)">D. Every matching is perfect</button>
+ <div class="answer"><b>Correct: B.</b><br>A maximum matching cannot be extended by adding another edge. Otherwise it would not be maximum.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q2. The matching number of K₇ is:</div>
+ <button onclick="answer(this,false)">A. 2</button>
+ <button onclick="answer(this,true)">B. 3</button>
+ <button onclick="answer(this,false)">C. 4</button>
+ <button onclick="answer(this,false)">D. 7</button>
+ <div class="answer"><b>Correct: B — 3.</b><br>ν(Kₙ) = floor(n/2) = floor(7/2) = 3.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q3. Which graph has no perfect matching?</div>
+ <button onclick="answer(this,false)">A. K₄</button>
+ <button onclick="answer(this,false)">B. C₆</button>
+ <button onclick="answer(this,true)">C. K₁,₃</button>
+ <button onclick="answer(this,false)">D. K₆</button>
+ <div class="answer"><b>Correct: C.</b><br>In K₁,₃, all edges share the central vertex. At most one edge can be selected, leaving two outer vertices uncovered.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q4. The number of perfect matchings in K₆ is:</div>
+ <button onclick="answer(this,false)">A. 6</button>
+ <button onclick="answer(this,false)">B. 10</button>
+ <button onclick="answer(this,true)">C. 15</button>
+ <button onclick="answer(this,false)">D. 30</button>
+ <div class="answer"><b>Correct: C — 15.</b><br>5 × 3 × 1 = 15.</div>
+ </div>
+
+ <div class="question">
+ <div class="question-title">Q5. How many matching sets are present in K₄, including the empty set?</div>
+ <button onclick="answer(this,false)">A. 6</button>
+ <button onclick="answer(this,false)">B. 9</button>
+ <button onclick="answer(this,true)">C. 10</button>
+ <button onclick="answer(this,false)">D. 12</button>
+ <div class="answer"><b>Correct: C — 10.</b><br>1 empty matching + 6 single-edge matchings + 3 two-edge matchings = 10.</div>
+ </div>
+
+ <div class="callout" id="score">Your score: 0 / 5</div>`
+},
+
+{
+ title:"Lesson 10 — Quick Revision",
+ body:`
+ <div class="section-label">13 · Revision sheet</div>
+ <h1>Remember These Points</h1>
+ <table>
+ <tr><th>Concept</th><th>Important result</th></tr>
+ <tr><td>Matching Set</td><td>No shared endpoints</td></tr>
+ <tr><td>Empty matching</td><td>∅ is valid</td></tr>
+ <tr><td>Maximal Matching</td><td>Cannot add another edge</td></tr>
+ <tr><td>Maximum Matching</td><td>Largest matching size</td></tr>
+ <tr><td>Matching Number</td><td>ν(G)</td></tr>
+ <tr><td>Cycle Cₙ</td><td>⌊n/2⌋</td></tr>
+ <tr><td>Complete Kₙ</td><td>⌊n/2⌋</td></tr>
+ <tr><td>Wheel Wₙ</td><td>⌊(n+1)/2⌋</td></tr>
+ <tr><td>Bipartite Kₘ,ₙ</td><td>min(m,n)</td></tr>
+ <tr><td>Perfect Matching</td><td>All vertices covered once</td></tr>
+ <tr><td>PM size</td><td>|V|/2</td></tr>
+ <tr><td>PM ⇒ MMS</td><td>Always true</td></tr>
+ </table>
+ <h2>Most Important Formulas</h2>
+ <div class="formula">ν(Cₙ) = ⌊n/2⌋</div>
+ <div class="formula">ν(Kₙ) = ⌊n/2⌋</div>
+ <div class="formula">ν(Wₙ) = ⌊(n+1)/2⌋</div>
+ <div class="formula">ν(Kₘ,ₙ) = min(m,n)</div>
+ <div class="formula">PM(K₂ₙ) = (2n)!/(2ⁿn!)</div>
+ <h2>GATE Traps</h2>
+ <ul>
+ <li>Maximal and maximum are not the same.</li>
+ <li>Every perfect matching is maximal.</li>
+ <li>Every maximal matching need not be perfect.</li>
+ <li>Even number of vertices is necessary, not sufficient, for PM.</li>
+ <li>Empty set is a valid matching set.</li>
+ </ul>
+ <div class="callout"><b>Lesson 10 completed.</b> Revise the definitions, memorize the formulas and solve the practice questions again without looking at the answers.</div>
+ <h2 style="text-align:center;margin-top:45px">MASTER THE CONCEPT</h2>
+ <p style="text-align:center">Understand the concept. Master the logic. Solve the problem.</p>`
+}
+
+];
+
+let current=0;
+let fontSize=17;
+let score=0;
+let answered=0;
+let touchX=0;
+let toastTimer=null;
+
+const book=document.getElementById("book");
+const body=document.body;
+
+function render(){
+ book.innerHTML="";
+
+ const mobile=innerWidth<=760;
+ const indices=mobile?[current]:[current,current+1];
+
+ indices.forEach((i,j)=>{
+  if(i>=pages.length)return;
+
+  const data=pages[i];
+  const el=document.createElement("article");
+
+  el.className="page "+(mobile?"active":j===0?"left":"right");
+  el.style.fontSize=fontSize+"px";
+
+  if(data.cover){
+   el.innerHTML=`
+    <div class="cover">
+     <div class="cover-emblem">✦</div>
+     <div class="cover-kicker">${data.tag}</div>
+     <h1>${data.title}</h1>
+     <h2>${data.subtitle}</h2>
+     <p>${data.description}</p>
+     <div class="cover-bottom">GATE COMPUTER SCIENCE · VOLUME 01</div>
+    </div>
+    <div class="page-number">${i+1}</div>`;
+  }else{
+   el.innerHTML=data.body+
+   `<div class="page-number">${i+1}</div>`;
+  }
+
+  book.appendChild(el);
+ });
+
+ document.getElementById("pageInput").value=current+1;
+ document.getElementById("total").textContent=pages.length;
+
+ document.getElementById("progress").style.width=
+ ((current+1)/pages.length*100)+"%";
+
+ try{
+  localStorage.setItem("gm-graph-lesson10-page",current);
+ }catch(e){}
+
+ document.querySelectorAll("#tocList button").forEach(b=>{
+  b.classList.toggle("selected",Number(b.dataset.page)===current);
+ });
+}
+
+function turn(direction){
+ current=Math.max(0,Math.min(pages.length-1,current+direction));
+
+ book.classList.remove("turn-next","turn-prev");
+ void book.offsetWidth;
+
+ book.classList.add(direction>0?"turn-next":"turn-prev");
+
+ render();
+
+ setTimeout(()=>{
+  book.classList.remove("turn-next","turn-prev");
+ },720);
+}
+
+function next(){
+ if(current<pages.length-1)turn(1);
+}
+
+function previous(){
+ if(current>0)turn(-1);
+}
+
+function go(){
+ const n=Number(document.getElementById("pageInput").value);
+
+ if(Number.isInteger(n)&&n>=1&&n<=pages.length){
+  current=n-1;
+  render();
+ }else{
+  showToast("Enter a valid page number");
+ }
+}
+
+function changeFont(n){
+ fontSize=Math.max(14,Math.min(25,fontSize+n));
+ render();
+}
+
+function toggleTheme(){
+ body.classList.toggle("reader-dark");
+
+ showToast(
+  body.classList.contains("reader-dark")
+  ?"Night reading mode enabled"
+  :"Day reading mode enabled"
+ );
+}
+
+function toggleTOC(){
+ document.getElementById("toc").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+
+function buildTOC(){
+ pages.forEach((p,i)=>{
+  const b=document.createElement("button");
+
+  b.textContent=
+   (i+1).toString().padStart(2,"0")+" · "+(p.title||"Cover");
+
+  b.dataset.page=i;
+
+  b.onclick=()=>{
+   current=i;
+   render();
+   toggleTOC();
+  };
+
+  document.getElementById("tocList").appendChild(b);
+ });
+}
+
+function bookmark(){
+ try{
+  let list=JSON.parse(localStorage.getItem("gm-bookmarks-lesson10")||"[]");
+
+  if(list.includes(current)){
+   list=list.filter(x=>x!==current);
+  }else{
+   list.push(current);
+  }
+
+  localStorage.setItem("gm-bookmarks-lesson10",JSON.stringify(list));
+
+  showToast(
+   list.includes(current)
+   ?"Page saved to bookmarks"
+   :"Bookmark removed"
+  );
+ }catch(e){
+  showToast("Bookmarks are unavailable in this browser");
+ }
+}
+
+function showBookmarks(){
+ try{
+  const list=JSON.parse(localStorage.getItem("gm-bookmarks-lesson10")||"[]");
+
+  if(!list.length){
+   showToast("No saved pages yet");
+   return;
+  }
+
+  const choice=prompt(
+   "Saved pages: "+
+   list.map(x=>x+1).join(", ")+
+   ". Enter page number to open:"
+  );
+
+  if(choice!==null&&Number.isInteger(Number(choice))&&
+     Number(choice)>=1&&Number(choice)<=pages.length){
+   current=Number(choice)-1;
+   render();
+  }
+ }catch(e){
+  showToast("Unable to load bookmarks");
+ }
+}
+
+function answer(btn,correct){
+ const q=btn.closest(".question");
+
+ if(q.dataset.done)return;
+
+ q.dataset.done="1";
+ answered++;
+
+ if(correct){
+  score++;
+  btn.style.background="#cce6cf";
+  btn.style.borderColor="#72a67b";
+ }else{
+  btn.style.background="#f1d4d0";
+  btn.style.borderColor="#d69b91";
+ }
+
+ q.querySelectorAll("button").forEach(b=>b.disabled=true);
+
+ q.querySelector(".answer").classList.add("show");
+
+ const scoreBox=document.getElementById("score");
+
+ if(scoreBox){
+  scoreBox.textContent=
+   "Your score: "+score+" / "+answered+" attempted";
+ }
+}
+
+function showToast(msg){
+ const t=document.getElementById("toast");
+
+ t.textContent=msg;
+ t.classList.add("show");
+
+ clearTimeout(toastTimer);
+
+ toastTimer=setTimeout(()=>{
+  t.classList.remove("show");
+ },2200);
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowRight")next();
+ if(e.key==="ArrowLeft")previous();
+
+ if(e.key==="Escape"&&
+    document.getElementById("toc").classList.contains("open")){
+  toggleTOC();
+ }
+});
+
+book.addEventListener("touchstart",e=>{
+ touchX=e.changedTouches[0].screenX;
+},{passive:true});
+
+book.addEventListener("touchend",e=>{
+ const dx=e.changedTouches[0].screenX-touchX;
+
+ if(dx<-60)next();
+ if(dx>60)previous();
+},{passive:true});
+
+window.addEventListener("resize",render);
+
+try{
+ current=Math.min(
+  Number(localStorage.getItem("gm-graph-lesson10-page")||0),
+  pages.length-1
+ );
+}catch(e){
+ current=0;
+}
+
+buildTOC();
+render();
+
+</script>
+</body>
+</html>
